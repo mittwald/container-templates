@@ -1,0 +1,222 @@
+manifestVersion: 1.0
+name:
+  de: Mongonaut + MongoDB
+  en: Mongonaut + MongoDB
+version: "1.x.x"
+type: standalone
+tagline:
+  de: MongoDB mit Weboberfläche
+  en: MongoDB with a web interface
+description:
+  de: |
+    **Mongonaut** ist eine Weboberfläche zur Verwaltung von MongoDB, die als eigener Dienst neben der Datenbank läuft. Sie ist eine selbst betriebene Alternative zum Data Explorer von MongoDB Atlas und zu Desktop-Clients wie MongoDB Compass oder Studio 3T, ohne lokale Installation und ohne Datenbankport im Internet.
+
+    Zentrale Funktionen:
+
+    - Datenbanken und Collections durchsuchen, Dokumente filtern, sortieren und seitenweise anzeigen
+    - Dokumente als MongoDB Extended JSON bearbeiten, ohne BSON-Typen zu verlieren
+    - Aggregation Pipelines ausführen sowie Indizes anlegen und entfernen
+    - Import und Export von Dokumenten als JSON
+    - Eigene Konten mit Rechten je Datenbank und Collection oder ein gemeinsames Passwort
+    - Lesemodus und Audit-Log aller Änderungen im Container-Log
+
+    Für **Agenturen** liefert das Template eine einsatzbereite MongoDB für Kundenanwendungen samt Verwaltungsoberfläche: Entwicklung und Support prüfen Daten direkt im Browser, beheben fehlerhafte Datensätze und geben Kundinnen und Kunden bei Bedarf einen reinen Lesezugriff, ohne Zugangsdaten zur Datenbank weiterzugeben.
+
+    Bei mittwald läuft **Mongonaut** als Container in deutschen Rechenzentren im selben Projekt wie die Datenbank; die Daten verlassen das Projekt nicht, was die Einhaltung der DSGVO vereinfacht. Dieses Template enthält Mongonaut zusammen mit einer MongoDB 8 mit persistentem Speicher und automatischen Backups; weitere Anwendungen im Projekt können dieselbe Datenbank nutzen. Mongonaut steht unter MIT-Lizenz und verursacht keine Lizenzkosten.
+  en: |
+    **Mongonaut** is a web interface for managing MongoDB that runs as a separate service next to the database. It is a self-hosted alternative to the MongoDB Atlas Data Explorer and to desktop clients such as MongoDB Compass or Studio 3T, with no local installation and no database port exposed to the internet.
+
+    Key features:
+
+    - Browse databases and collections, filter, sort and paginate documents
+    - Edit documents as MongoDB Extended JSON without losing BSON types
+    - Run aggregation pipelines and create or drop indexes
+    - Import and export documents as JSON
+    - Built in accounts with permissions per database and collection, or a shared password
+    - Read only mode and an audit log of every change in the container log
+
+    For **agencies**, the template provides a ready to use MongoDB for client applications including a management interface: developers and support staff inspect data directly in the browser, fix broken records and, where needed, give clients read only access without handing out database credentials.
+
+    At mittwald, **Mongonaut** runs as a container in German data centres within the same project as the database; the data never leaves the project, which simplifies GDPR compliance. This template includes Mongonaut together with MongoDB 8 with persistent storage and automatic backups; other applications in the project can use the same database. Mongonaut is MIT licensed and has no licence costs.
+developer: The Zu Company
+website: https://mongonaut.org
+repository: https://github.com/withzu/mongonaut
+support: https://github.com/withzu/mongonaut/issues
+license:
+  name: MIT
+  link: https://spdx.org/licenses/MIT.html
+categories:
+  - development
+  - database
+screenshots:
+  - bg: background.jpg
+    screenshot: screenshot-documents.png
+    text:
+      de: Dokumente einer Collection filtern und direkt bearbeiten
+      en: Filtering the documents of a collection and editing them in place
+domains:
+  main:
+    userInput: HOST
+    service: mongonaut
+    port: 8081
+userInputs:
+  - name: "HOST"
+    label:
+      de: Domain
+      en: Domain
+    positionMeta: { step: "domain", index: 1 }
+    required: true
+    dataSource: "ingress.paths"
+    validationSchema: '{ "type": "string", "minLength": 1 }'
+  - name: "MONGONAUT_AUTH_MODE"
+    label:
+      de: Anmeldung
+      en: Sign in
+    description:
+      de: Bei eigenen Konten wird beim ersten Aufruf ein Administrator angelegt. Das gemeinsame Passwort wird automatisch erzeugt und nach der Installation angezeigt.
+      en: With built in accounts, an administrator is created on first access. The shared password is generated automatically and shown after installation.
+    positionMeta: { step: "common", index: 1 }
+    required: true
+    defaultValue: "ACCOUNT"
+    dataType: select
+    options:
+      - { value: "ACCOUNT", label: { de: "Eigene Konten", en: "Built in accounts" } }
+      - { value: "STATIC_PASSWORD", label: { de: "Gemeinsames Passwort", en: "Shared password" } }
+    validationSchema: '{ "type": "string", "enum": ["ACCOUNT", "STATIC_PASSWORD"] }'
+  - name: "MONGONAUT_READONLY"
+    label:
+      de: Nur lesender Zugriff
+      en: Read only access
+    description:
+      de: Sperrt alle Änderungen an Daten über Mongonaut.
+      en: Blocks all data changes through Mongonaut.
+    positionMeta: { step: "common", index: 2 }
+    required: true
+    defaultValue: "false"
+    dataType: boolean
+    validationSchema: '{ "type": "string", "enum": ["true", "false"] }'
+systemInputs:
+  - name: "MONGONAUT_AUTH_SECRET" # openssl rand -hex 32
+    schema:
+      kind: 1
+      schema:
+        - ruleType: length
+          min: 64
+          max: 64
+        - identifier: hexOnly
+          ruleType: charPool
+          charPools:
+            - uppercase
+            - special
+            - nonAscii
+          max: 0
+        - identifier: hexOnlyLetters
+          ruleType: char
+          chars: "ghijklmnopqrstuvwxyz"
+          max: 0
+  - name: "MONGONAUT_AUTH_PASSWORD"
+    schema:
+      kind: 1
+      schema:
+        - ruleType: length
+          min: 24
+        - identifier: numbers
+          ruleType: charPool
+          charPools:
+            - numbers
+          min: 1
+        - ruleType: regex
+          pattern: "[A-Z]"
+          min: 1
+        - ruleType: regex
+          pattern: "[a-z]"
+          min: 1
+        - identifier: noSpecial
+          ruleType: charPool
+          charPools:
+            - special
+            - nonAscii
+          max: 0
+  - name: "MONGO_PASSWORD"
+    schema:
+      kind: 1
+      schema:
+        - ruleType: length
+          min: 24
+        - identifier: numbers
+          ruleType: charPool
+          charPools:
+            - numbers
+          min: 1
+        - ruleType: regex
+          pattern: "[A-Z]"
+          min: 1
+        - ruleType: regex
+          pattern: "[a-z]"
+          min: 1
+        - identifier: noSpecial
+          ruleType: charPool
+          charPools:
+            - special
+            - nonAscii
+          max: 0
+
+help:
+  technicalDetails:
+  - key:
+      de: Domain
+      en: Domain
+    value: https://${domain.main}
+  - key:
+      de: Anmeldung
+      en: Sign in
+    value: ${mongonaut.env.MONGONAUT_AUTH_MODE}
+  - key:
+      de: Gemeinsames Passwort (nur bei STATIC_PASSWORD)
+      en: Shared password (STATIC_PASSWORD only)
+    value: ${mongonaut.env.MONGONAUT_AUTH_PASSWORD}
+  - key:
+      de: Nur lesender Zugriff
+      en: Read only access
+    value: ${mongonaut.env.MONGONAUT_READONLY}
+  - key:
+      de: MongoDB Hostname
+      en: MongoDB hostname
+    value: ${mongodb.hostname}
+  - key:
+      de: MongoDB Port
+      en: MongoDB port
+    value: 27017/TCP
+  - key:
+      de: MongoDB Benutzer
+      en: MongoDB user
+    value: ${mongodb.env.MONGO_INITDB_ROOT_USERNAME}
+  - key:
+      de: MongoDB Passwort
+      en: MongoDB password
+    value: ${mongodb.env.MONGO_INITDB_ROOT_PASSWORD}
+  - key:
+      de: Verbindungsstring
+      en: Connection string
+    value: mongodb://${mongodb.env.MONGO_INITDB_ROOT_USERNAME}:${mongodb.env.MONGO_INITDB_ROOT_PASSWORD}@${mongodb.hostname}:27017/?authSource=admin
+  alerts:
+  - status: info
+    heading:
+      de: Administrator beim ersten Aufruf anlegen
+      en: Create the administrator on first access
+    content:
+      de: 'Mit eigenen Konten legst du beim ersten Aufruf das Administratorkonto an. Die Konten speichert Mongonaut in der Datenbank `__mongonaut`. Ein vergessenes Passwort lässt sich im Container mit `node scripts/recovery.mjs <E-Mail-Adresse>` durch ein temporäres Passwort ersetzen.'
+      en: 'With built in accounts, you create the administrator account on first access. Mongonaut stores the accounts in the `__mongonaut` database. A forgotten password can be replaced with a temporary one by running `node scripts/recovery.mjs <email address>` inside the container.'
+  - status: warning
+    heading:
+      de: Mongonaut arbeitet mit dem Root-Benutzer
+      en: Mongonaut uses the root user
+    content:
+      de: Mongonaut ist mit dem Root-Benutzer der MongoDB verbunden und kann alle Daten lesen und ändern. Lege für weitere Anwendungen eigene MongoDB-Benutzer an und aktiviere bei Bedarf den nur lesenden Zugriff.
+      en: Mongonaut is connected with the MongoDB root user and can read and change all data. Create dedicated MongoDB users for further applications and enable read only access if needed.
+    linkText:
+      de: Dokumentation
+      en: Documentation
+    link:
+      de: https://mongonaut.org
+      en: https://mongonaut.org
