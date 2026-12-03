@@ -483,6 +483,7 @@ Vor dem Start prüft der Runner die Docker-Verbindung, die benötigten Host-Port
 | <img src="grafana/icon.svg" width="24" height="24" style="object-fit:contain"> | [grafana](grafana/) | Dashboards und Alerting für Metriken, Logs und Datenbanken |
 | <img src="healthchecks/icon.svg" width="24" height="24" style="object-fit:contain"> | [healthchecks](healthchecks/) | Cronjobs und geplante Aufgaben überwachen |
 | <img src="hermes-agent/icon.svg" width="24" height="24" style="object-fit:contain"> | [hermes-agent](hermes-agent/) | Selbstgehosteter KI-Agent mit dauerhaftem Gedächtnis |
+| <img src="hindsight/icon.svg" width="24" height="24" style="object-fit:contain"> | [hindsight](hindsight/) | Langzeitgedächtnis für KI-Agenten |
 | <img src="immich/icon.svg" width="24" height="24" style="object-fit:contain"> | [immich](immich/) | Foto- und Videoverwaltung |
 | <img src="infisical/icon.svg" width="24" height="24" style="object-fit:contain"> | [infisical](infisical/) | Secrets zentral verwalten |
 | <img src="invoiceninja/icon.svg" width="24" height="24" style="object-fit:contain"> | [invoiceninja](invoiceninja/) | Rechnungen, Angebote und Zeiterfassung inklusive E-Rechnung |
