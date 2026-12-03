@@ -1,0 +1,67 @@
+services:
+  # API (port 8888, also serves MCP under /mcp/) and the Control Plane UI
+  # (port 9999) in one container. The full image brings the local embedding
+  # and reranker models, so recall needs no external service besides the LLM.
+  # EmbeddingGemma replaces the English-only default embedder, so German
+  # memories are found as well; knowledge banks reuse the same model. Its
+  # 768 dimensions stay below the 2000 that pgvector HNSW indexes allow.
+  # Migrations run on every start. Without a ready database the API exits
+  # and the platform restarts the container.
+  hindsight:
+    image: images.hindsight.ai/hindsight:1
+    ports:
+      - "9999:9999"
+      - "8888:8888"
+    stop_grace_period: 75s
+    environment:
+      - TZ=Europe/Berlin
+      - HINDSIGHT_API_LOG_LEVEL=info
+      - HINDSIGHT_API_WORKER_ID=hindsight
+      - HINDSIGHT_API_DATABASE_URL=postgresql://hindsight:${DB_PASSWORD}@db:5432/hindsight
+      - HINDSIGHT_API_LLM_PROVIDER=openai
+      - HINDSIGHT_API_LLM_BASE_URL=${AI_ENDPOINT}
+      - HINDSIGHT_API_LLM_API_KEY=${AI_API_KEY}
+      - HINDSIGHT_API_LLM_MODEL=gpt-oss-120b
+      - HINDSIGHT_API_EMBEDDINGS_PROVIDER=local
+      - HINDSIGHT_API_EMBEDDINGS_LOCAL_MODEL=google/embeddinggemma-2
+      - HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER=text
+      - HINDSIGHT_API_RERANKER_PROVIDER=local
+      # API and MCP require the API key as bearer token; the UI passes it on.
+      - HINDSIGHT_API_TENANT_EXTENSION=hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension
+      - HINDSIGHT_API_TENANT_API_KEY=${API_KEY}
+      - HINDSIGHT_CP_DATAPLANE_API_KEY=${API_KEY}
+      - HINDSIGHT_CP_ACCESS_KEY=${ADMIN_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-m", "hindsight_api.http_probe", "http://localhost:8888/health", "5"]
+      interval: 15s
+      timeout: 10s
+      start_period: 180s
+      retries: 5
+
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      - TZ=Europe/Berlin
+      - POSTGRES_USER=hindsight
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_DB=hindsight
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U \"$$POSTGRES_USER\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    labels:
+      backup.command: >-
+        sh -lc 'set -e; d=/var/lib/postgresql/backups; mkdir -p "$$d";
+        f=$$d/backup_$$(date +%F_%H%M%S).sql;
+        { pg_dumpall -h localhost -U "$$POSTGRES_USER" -f "$$f"; } || { rm -f "$$f"; exit 1; };
+        gzip "$$f";
+        find "$$d" -name "backup_*.sql.gz" -type f -mtime +7 -delete'
+
+volumes:
+  db_data:

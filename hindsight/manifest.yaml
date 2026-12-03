@@ -1,0 +1,212 @@
+manifestVersion: 1.0
+name:
+  de: Hindsight
+  en: Hindsight
+version: "1.x.x"
+type: standalone
+tagline:
+  de: Langzeitgedächtnis für KI-Agenten
+  en: Long-term memory for AI agents
+description:
+  de: |
+    **Hindsight** ist ein Gedächtnis-Server für KI-Agenten und eine self-hosted Alternative zu Mem0 oder Zep. Agenten legen Gespräche, Dokumente und Erkenntnisse in Speicherbänken ab und rufen bei späteren Aufgaben genau die passenden Erinnerungen ab, statt jedes Mal ohne Vorwissen zu beginnen. Ein Sprachmodell zerlegt neue Inhalte in Fakten, Personen und Zusammenhänge und verdichtet sie mit der Zeit zu Beobachtungen.
+
+    Zentrale Funktionen:
+
+    - Retain, Recall und Reflect: Erinnerungen speichern, gezielt abrufen und daraus Antworten ableiten
+    - Kombinierte Suche aus Vektor-, Volltext-, Graph- und Zeitsuche mit Reranking
+    - Getrennte Speicherbänke je Agent, Nutzer oder Projekt
+    - MCP-Server für Claude Code, Cursor und andere MCP-fähige Clients
+    - REST-API mit SDKs für Python und TypeScript
+    - Weboberfläche zum Durchsuchen von Speicherbänken, Erinnerungen und Entitäten
+
+    Für **Agenturen** dient Hindsight als Gedächtnis-Baustein hinter eigenen Chatbots und Agenten in Kundenprojekten: Ein Support-Bot erinnert sich an frühere Anfragen eines Nutzers, ein Coding-Agent an Entscheidungen im Projekt. Je Kunde lässt sich eine eigene Speicherbank anlegen.
+
+    Bei **mittwald** läuft Hindsight in deutschen Rechenzentren; Erinnerungen bleiben in der eigenen PostgreSQL-Datenbank, was die Einhaltung der DSGVO vereinfacht. Das Template enthält die API, die Weboberfläche und PostgreSQL mit pgvector. Embedding und Reranking laufen lokal im Container, das Sprachmodell kommt aus dem mittwald AI Hosting, sodass keine Kosten bei weiteren Anbietern entstehen.
+  en: |
+    **Hindsight** is a memory server for AI agents and a self-hosted alternative to Mem0 or Zep. Agents store conversations, documents and insights in memory banks and, in later tasks, recall exactly the relevant memories instead of starting from scratch each time. A language model breaks new content down into facts, people and relationships and consolidates them into observations over time.
+
+    Key features:
+
+    - Retain, recall and reflect: store memories, retrieve them selectively and derive answers from them
+    - Combined vector, full-text, graph and temporal search with reranking
+    - Separate memory banks per agent, user or project
+    - MCP server for Claude Code, Cursor and other MCP-capable clients
+    - REST API with SDKs for Python and TypeScript
+    - Web interface for browsing memory banks, memories and entities
+
+    For **agencies**, Hindsight serves as the memory component behind their own chatbots and agents in client projects: a support bot remembers a user's earlier requests, a coding agent the decisions made in a project. A separate memory bank can be created for each client.
+
+    At **mittwald**, Hindsight runs in German data centres; memories stay in your own PostgreSQL database, simplifying GDPR compliance. The template includes the API, the web interface and PostgreSQL with pgvector. Embedding and reranking run locally in the container and the language model comes from mittwald AI Hosting, so no costs arise with other providers.
+developer: Hindsight AI
+website: https://hindsight.ai
+repository: https://github.com/hindsightai/hindsight
+support: https://github.com/hindsightai/hindsight/issues
+license:
+  name: MIT
+  link: https://spdx.org/licenses/MIT.html
+categories:
+  - ai
+screenshots:
+  - bg: background.jpg
+    screenshot: screenshot-recall.jpg
+    text:
+      de: Abruf passender Erinnerungen zu einer Frage, sortiert nach Relevanz
+      en: Recall of relevant memories for a question, ranked by relevance
+  - bg: background.jpg
+    screenshot: screenshot-reflect.jpg
+    text:
+      de: Reflect leitet aus mehreren Erinnerungen eine Antwort mit Quellen ab
+      en: Reflect derives an answer with sources from several memories
+  - bg: background.jpg
+    screenshot: screenshot-entities.jpg
+    text:
+      de: Personen, Orte und Themen einer Speicherbank als Beziehungsgraph
+      en: People, places and topics of a memory bank as a relationship graph
+domains:
+  main:
+    userInput: HOST
+    service: hindsight
+    port: 9999
+  api:
+    userInput: API_HOST
+    service: hindsight
+    port: 8888
+userInputs:
+  - name: "HOST"
+    label:
+      de: Domain der Oberfläche
+      en: Interface domain
+    positionMeta: { step: "domain", index: 1 }
+    required: true
+    dataSource: "ingress.paths"
+    validationSchema: '{ "type": "string", "minLength": 1 }'
+  - name: "API_HOST"
+    label:
+      de: Domain der API
+      en: API domain
+    description:
+      de: Über diese Domain erreichen Agenten und MCP-Clients die API
+      en: Agents and MCP clients reach the API through this domain
+    positionMeta: { step: "domain", index: 2 }
+    required: true
+    dataSource: "ingress.paths"
+    validationSchema: '{ "type": "string", "minLength": 1 }'
+  - name: "ADMIN_PASSWORD"
+    label:
+      de: Zugangsschlüssel der Oberfläche
+      en: Interface access key
+    description:
+      de: Die Oberfläche hat keine Benutzerkonten, angemeldet wird allein mit diesem Schlüssel
+      en: The interface has no user accounts; you sign in with this key alone
+    positionMeta: { step: "adminUser", index: 1 }
+    required: true
+    format: password
+    validationSchema: '{ "type": "string", "minLength": 12 }'
+  - name: "AI_API_KEY"
+    label:
+      de: AI API-Key
+      en: AI API Key
+    description:
+      de: Hindsight braucht das Sprachmodell, um Erinnerungen zu speichern und zu verdichten
+      en: Hindsight needs the language model to store and consolidate memories
+    positionMeta: { step: "ai", index: 1 }
+    required: true
+    dataSource: "aiHosting.apiKey"
+    validationSchema: '{ "type": "string", "minLength": 1 }'
+  - name: "AI_ENDPOINT"
+    label:
+      de: AI Endpunkt
+      en: AI endpoint
+    positionMeta: { step: "ai", index: 2 }
+    defaultValue: "${aiHosting.llmEndpoint}"
+    required: true
+    format: url
+    validationSchema: '{ "type": "string", "minLength": 1 }'
+systemInputs:
+  - name: "DB_PASSWORD"
+    schema:
+      kind: 1
+      schema:
+        - ruleType: length
+          min: 32
+        - identifier: numbers
+          ruleType: charPool
+          charPools:
+            - numbers
+          min: 1
+        - ruleType: regex
+          pattern: "[A-Z]"
+          min: 1
+        - ruleType: regex
+          pattern: "[a-z]"
+          min: 1
+        - identifier: noSpecial
+          ruleType: charPool
+          charPools:
+            - special
+            - nonAscii
+          max: 0
+  - name: "API_KEY" # openssl rand -hex 32
+    schema:
+      kind: 1
+      schema:
+        - ruleType: length
+          min: 64
+          max: 64
+        - identifier: hexOnly
+          ruleType: charPool
+          charPools:
+            - uppercase
+            - special
+            - nonAscii
+          max: 0
+        - identifier: hexOnlyLetters
+          ruleType: char
+          chars: "ghijklmnopqrstuvwxyz"
+          max: 0
+help:
+  technicalDetails:
+    - key:
+        de: Oberfläche
+        en: Interface
+      value: https://${domain.main}
+    - key:
+        de: Zugangsschlüssel der Oberfläche
+        en: Interface access key
+      value: ${hindsight.env.HINDSIGHT_CP_ACCESS_KEY}
+    - key:
+        de: API
+        en: API
+      value: https://${domain.api}
+    - key:
+        de: API-Key
+        en: API key
+      value: ${hindsight.env.HINDSIGHT_API_TENANT_API_KEY}
+    - key:
+        de: MCP-Endpunkt einer Speicherbank
+        en: MCP endpoint of a memory bank
+      value: https://${domain.api}/mcp/<bank-id>/
+  alerts:
+    - status: info
+      heading:
+        de: API und MCP-Server anbinden
+        en: Connect the API and MCP server
+      content:
+        de: >-
+          Agenten und MCP-Clients senden den API-Key als `Authorization: Bearer <API-Key>`. Ein MCP-Client wird mit der URL einer Speicherbank eingerichtet, z. B. `claude mcp add --transport http hindsight https://<API-Domain>/mcp/<bank-id>/ --header "Authorization: Bearer <API-Key>"`; die Speicherbank entsteht beim ersten Speichern. Die API-Dokumentation steht unter `/docs` der API-Domain.
+        en: >-
+          Agents and MCP clients send the API key as `Authorization: Bearer <API key>`. An MCP client is set up with the URL of a memory bank, e.g. `claude mcp add --transport http hindsight https://<API domain>/mcp/<bank-id>/ --header "Authorization: Bearer <API key>"`; the memory bank is created on the first write. The API documentation is available under `/docs` on the API domain.
+      linkText:
+        de: Dokumentation
+        en: Documentation
+      link:
+        de: https://hindsight.ai/oss/developer/mcp-server
+        en: https://hindsight.ai/oss/developer/mcp-server
+    - status: info
+      heading:
+        de: Arbeitsspeicher
+        en: Memory
+      content:
+        de: Die lokalen Modelle für Embedding und Reranking belegen rund 2 GB Arbeitsspeicher. Der erste Start dauert einige Minuten, bis das Image geladen und die Modelle initialisiert sind.
+        en: The local embedding and reranking models use around 2 GB of memory. The first start takes a few minutes until the image is pulled and the models are initialised.
