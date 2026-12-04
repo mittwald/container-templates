@@ -1,0 +1,16 @@
+services:
+  mongonaut:
+    image: ghcr.io/withzu/mongonaut:1
+    ports:
+      - "8081:8081"
+    environment:
+      - TZ=Europe/Berlin
+      - MONGO_CONNECTION_URL=${MONGO_CONNECTION_URL}
+      - MONGONAUT_EXTERNAL_URL=https://${HOST}
+      - MONGONAUT_AUTH_MODE=${MONGONAUT_AUTH_MODE}
+      - MONGONAUT_AUTH_SECRET=${MONGONAUT_AUTH_SECRET}
+      # Only used in STATIC_PASSWORD mode, ignored with ACCOUNT.
+      - MONGONAUT_AUTH_PASSWORD=${MONGONAUT_AUTH_PASSWORD}
+      - MONGONAUT_READONLY=${MONGONAUT_READONLY}
+      # Same proxy chain as n8n (N8N_PROXY_HOPS=2), needed for per client login limits.
+      - MONGONAUT_TRUSTED_PROXY_HOPS=2
