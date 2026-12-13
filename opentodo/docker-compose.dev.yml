@@ -1,0 +1,5 @@
+services:
+  opentodo:
+    environment:
+      OPENTODO_SMTP_HOST: ct-mail:1025
+      OPENTODO_SMTP_SECURITY: none

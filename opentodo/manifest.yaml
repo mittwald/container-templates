@@ -1,0 +1,136 @@
+manifestVersion: 1.0
+name:
+  de: OpenTodo
+  en: OpenTodo
+version: "1.x.x"
+type: standalone
+tagline:
+  de: Aufgaben, Projekte und Gewohnheiten selbst verwalten
+  en: Self-hosted tasks, projects and habits
+description:
+  de: |
+    **OpenTodo** ist ein Aufgabenmanager für Einzelpersonen und kleine Teams und eine self-hosted Alternative zu Todoist, TickTick oder Things. Aufgaben werden per Schnelleingabe in natürlicher Sprache erfasst, etwa mit Datum, Uhrzeit, Projekt und Priorität in einer Zeile, und in Projekten, Abschnitten und Labels geordnet.
+
+    Zentrale Funktionen:
+
+    - Projekte als Liste, Board oder Zeitleiste, dazu die Ansichten Heute und Demnächst
+    - Fälligkeiten, Erinnerungen per Web-Push und wiederkehrende Aufgaben
+    - Tägliche Notizen, Gewohnheiten, Ziele und Zeiterfassung
+    - Geteilte Projekte, CalDAV, Kalender-Feeds und Import aus anderen Aufgabenmanagern
+    - Apps für iOS, Android, Windows und macOS mit Offline-Synchronisation sowie MCP-Schnittstelle für KI-Assistenten
+
+    Für **Agenturen** eignet sich OpenTodo als schlanke Aufgabenverwaltung für Team und Kundenprojekte: Pro Kunde lässt sich ein Projekt anlegen und mit Kolleg:innen oder Ansprechpersonen teilen, wiederkehrende Wartungs- und Abrechnungsaufgaben laufen automatisch, und über Kalender-Feeds erscheinen Fristen im gewohnten Kalender.
+
+    Bei mittwald läuft **OpenTodo** als self-hosted Container in deutschen Rechenzentren; Aufgaben und Notizen verbleiben unter der Kontrolle der Agentur und werden nicht an externe SaaS-Anbieter übertragen, was die Einhaltung der DSGVO vereinfacht. Dieses Template enthält OpenTodo mit eingebetteter SQLite-Datenbank, täglichen Sicherungen und einem Postausgang für Einladungen und Passwort-Wiederherstellung – ohne nutzungsabhängige Lizenz- oder Seat-Kosten.
+  en: |
+    **OpenTodo** is a task manager for individuals and small teams and a self-hosted alternative to Todoist, TickTick or Things. Tasks are captured via natural-language quick add, for example with date, time, project and priority in a single line, and organised into projects, sections and labels.
+
+    Key features:
+
+    - Projects as list, board or timeline, plus Today and Upcoming views
+    - Due dates, web push reminders and recurring tasks
+    - Daily notes, habits, goals and time tracking
+    - Shared projects, CalDAV, calendar feeds and import from other task managers
+    - Apps for iOS, Android, Windows and macOS with offline sync, plus an MCP interface for AI assistants
+
+    For **agencies**, OpenTodo works as lean task management for the team and client projects: a project can be created per client and shared with colleagues or contacts, recurring maintenance and billing tasks run automatically, and calendar feeds bring deadlines into the familiar calendar.
+
+    At mittwald, **OpenTodo** runs as a self-hosted container in German data centres; tasks and notes stay under the agency's control and are not transmitted to external SaaS providers, simplifying GDPR compliance. This template includes OpenTodo with an embedded SQLite database, daily backups and a delivery box for invitations and password recovery — with no usage-based licence or seat costs.
+developer: OpenTodo
+website: https://open-todo.app
+repository: https://github.com/OpenTodoApp/OpenTodo
+license:
+  name: AGPL-3.0
+  link: https://spdx.org/licenses/AGPL-3.0-only.html
+categories:
+  - productivity
+screenshots:
+  - bg: background.jpg
+    screenshot: screenshot-project.png
+    text:
+      de: Projekt mit Abschnitten, Labels und Fälligkeiten als Liste
+      en: Project with sections, labels and due dates as a list
+  - bg: background.jpg
+    screenshot: screenshot-board.png
+    text:
+      de: Aufgaben eines Kundenprojekts als Board nach Abschnitten
+      en: Tasks of a client project as a board by section
+  - bg: background.jpg
+    screenshot: screenshot-today.png
+    text:
+      de: Die Heute-Ansicht mit fälligen Aufgaben aus allen Projekten
+      en: The Today view with due tasks from all projects
+domains:
+  main:
+    userInput: HOST
+    service: opentodo
+    port: 8080
+userInputs:
+  - name: "HOST"
+    label:
+      de: Domain
+      en: Domain
+    positionMeta: { step: "domain", index: 1 }
+    required: true
+    dataSource: "ingress.paths"
+    validationSchema: '{ "type": "string", "minLength": 1 }'
+  - name: "SMTP_FROM"
+    label:
+      de: Absenderadresse
+      en: Sender address
+    positionMeta: { step: "common", index: 1 }
+    defaultValue: "${user.email}"
+    required: true
+    format: email
+    validationSchema: '{ "type": "string", "format": "email" }'
+systemInputs:
+  - name: "OPENTODO_SETUP_TOKEN"
+    schema:
+      kind: 1
+      schema:
+        - ruleType: length
+          min: 32
+        - identifier: numbers
+          ruleType: charPool
+          charPools:
+            - numbers
+          min: 1
+        - ruleType: regex
+          pattern: "[A-Z]"
+          min: 1
+        - ruleType: regex
+          pattern: "[a-z]"
+          min: 1
+        - identifier: noSpecial
+          ruleType: charPool
+          charPools:
+            - special
+            - nonAscii
+          max: 0
+deliveryBoxes:
+  - purpose: main
+help:
+  technicalDetails:
+  - key:
+      de: Domain
+      en: Domain
+    value: https://${domain.main}
+  - key:
+      de: Setup-Token
+      en: Setup token
+    value: ${opentodo.env.OPENTODO_SETUP_TOKEN}
+  alerts:
+  - status: info
+    heading:
+      de: Eigentümer-Konto anlegen
+      en: Create the owner account
+    content:
+      de: Beim ersten Aufruf der Domain legst du das Eigentümer-Konto an. Die Einrichtung fragt dabei nach dem Setup-Token aus der Konfiguration. Weitere Personen lädst du anschließend unter Einstellungen → Personen ein; die offene Registrierung ist abgeschaltet (`OPENTODO_ALLOW_SIGNUP`).
+      en: On first opening the domain, you create the owner account. Setup asks for the setup token shown in the configuration. You then invite further people under Settings → People; open registration is disabled (`OPENTODO_ALLOW_SIGNUP`).
+  - status: info
+    heading:
+      de: Tägliche Sicherung
+      en: Daily backup
+    content:
+      de: OpenTodo sichert Datenbank und Anhänge täglich um 03:00 Uhr nach `/data/backups` und behält die letzten sieben Sicherungen. Zeitplan, Aufbewahrung, Verschlüsselung und externe Ziele (S3, WebDAV) stellst du unter Einstellungen → Server → Sicherungen ein. Dort lässt sich eine Sicherung auch wiederherstellen.
+      en: OpenTodo backs up the database and attachments daily at 03:00 to `/data/backups` and keeps the last seven backups. Schedule, retention, encryption and external destinations (S3, WebDAV) are configured under Settings → Server → Backups, where a backup can also be restored.
