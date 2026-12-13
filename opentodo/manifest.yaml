@@ -125,8 +125,8 @@ help:
       de: Eigentümer-Konto anlegen
       en: Create the owner account
     content:
-      de: Beim ersten Aufruf der Domain legst du das Eigentümer-Konto an. Die Einrichtung fragt dabei nach dem Setup-Token aus den technischen Details. Weitere Personen lädst du anschließend unter Einstellungen → Personen ein; die offene Registrierung ist abgeschaltet (`OPENTODO_ALLOW_SIGNUP`).
-      en: On first opening the domain, you create the owner account. Setup asks for the setup token from the technical details. You then invite further people under Settings → People; open registration is disabled (`OPENTODO_ALLOW_SIGNUP`).
+      de: Beim ersten Aufruf der Domain legst du das Eigentümer-Konto an. Die Einrichtung fragt dabei nach dem Setup-Token aus der Konfiguration. Weitere Personen lädst du anschließend unter Einstellungen → Personen ein; die offene Registrierung ist abgeschaltet (`OPENTODO_ALLOW_SIGNUP`).
+      en: On first opening the domain, you create the owner account. Setup asks for the setup token shown in the configuration. You then invite further people under Settings → People; open registration is disabled (`OPENTODO_ALLOW_SIGNUP`).
   - status: info
     heading:
       de: Tägliche Sicherung
