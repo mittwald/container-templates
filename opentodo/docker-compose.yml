@@ -1,0 +1,37 @@
+services:
+  opentodo:
+    image: ghcr.io/opentodoapp/opentodo:1
+    ports:
+      - "8080:8080"
+    environment:
+      # Scheduled backups run in the process time zone.
+      - TZ=Europe/Berlin
+      - OPENTODO_BASE_URL=https://${HOST}
+      # The platform ingress connects from 100.64.0.0/10, which the default list lacks.
+      # Without it every user shares the ingress address and its login rate limit.
+      - OPENTODO_TRUSTED_PROXIES=private,100.64.0.0/10
+      # The first visitor becomes owner; the token keeps strangers from claiming the instance.
+      - OPENTODO_SETUP_TOKEN=${OPENTODO_SETUP_TOKEN}
+      - OPENTODO_ALLOW_SIGNUP=false
+      - OPENTODO_SMTP_HOST=mail.agenturserver.de:587
+      - OPENTODO_SMTP_SECURITY=starttls
+      - OPENTODO_SMTP_USER=${MW_DELIVERYBOX_MAIN_USERNAME}
+      - OPENTODO_SMTP_PASSWORD=${MW_DELIVERYBOX_MAIN_PASSWORD}
+      - OPENTODO_SMTP_FROM=OpenTodo <${SMTP_FROM}>
+      # The image is distroless (no shell), so a backup.command label cannot run in it.
+      # Instead, the app's own scheduler writes daily snapshots to /data/backups.
+      # These presets apply once on first start; afterwards Settings → Server → Backups wins.
+      - OPENTODO_BACKUP_DESTINATION=local
+      - OPENTODO_BACKUP_SCHEDULE=daily
+      - OPENTODO_BACKUP_TIME=03:00
+      - OPENTODO_BACKUP_KEEP=7
+    volumes:
+      - opentodo_data:/data
+    healthcheck:
+      test: ["CMD", "/opentodo", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+volumes:
+  opentodo_data:
