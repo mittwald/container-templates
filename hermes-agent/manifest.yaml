@@ -48,18 +48,18 @@ screenshots:
   - bg: background.jpg
     screenshot: screenshot-chat-memory.png
     text:
-      de: Der Agent legt Projektkontext dauerhaft im Gedächtnis ab
-      en: The agent stores project context in its persistent memory
+      de: Der Agent fasst den Projektstand aus seinem Gedächtnis zusammen
+      en: The agent summarizes the project status from its memory
   - bg: background.jpg
-    screenshot: screenshot-kanban.png
+    screenshot: screenshot-routines.png
     text:
-      de: Aufgaben werden selbst zerlegt und von einem Worker bearbeitet
-      en: Tasks are decomposed automatically and picked up by a worker
+      de: Routinen laufen nach Zeitplan, jeder Lauf wird protokolliert
+      en: Routines run on a schedule and every run is logged
   - bg: background.jpg
-    screenshot: screenshot-cron.png
+    screenshot: screenshot-connections.png
     text:
-      de: Wiederkehrende Aufgaben laufen nach Zeitplan
-      en: Recurring tasks run on a schedule
+      de: Apps und MCP-Server lassen sich als Werkzeuge anbinden
+      en: Apps and MCP servers can be connected as tools
 domains:
   main:
     userInput: HOST
