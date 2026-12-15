@@ -37,7 +37,7 @@ description:
 
     At mittwald, **Hermes Agent** runs as a self-hosted container in German data centres; memory, logs and stored credentials stay under the operator's control, which simplifies GDPR compliance. This template includes the gateway and the secured web interface. No usage-based licence or seat costs apply.
 developer: Nous Research
-website: https://hermes-agent.nousresearch.com
+website: https://hermesagent.com
 repository: https://github.com/NousResearch/hermes-agent
 license:
   name: MIT
@@ -141,15 +141,15 @@ help:
       de: Zugang für das öffentliche Internet härten
       en: Harden access for the public internet
     content:
-      de: Die Oberfläche speichert API-Schlüssel und Messenger-Tokens und kann Befehle im Container ausführen. Sie ist durch das oben angezeigte Konto geschützt; dieses geteilte Passwort ist laut Hersteller aber nur für vertrauenswürdige Netze oder VPN gedacht, nicht für eine öffentlich erreichbare Domain. Hinterlege für den Dauerbetrieb zusätzlich die Anmeldung über Nous Research (`HERMES_DASHBOARD_OAUTH_CLIENT_ID`) oder einen eigenen OIDC-Anbieter (`HERMES_DASHBOARD_OIDC_ISSUER`, `HERMES_DASHBOARD_OIDC_CLIENT_ID`) und gib die Zugangsdaten nur an Personen weiter, die den Agenten administrieren.
-      en: The interface stores API keys and messenger tokens and can run commands in the container. It is protected by the account shown above, but the vendor intends this shared password for trusted networks or a VPN only, not for a publicly reachable domain. For permanent operation, additionally configure sign-in via Nous Research (`HERMES_DASHBOARD_OAUTH_CLIENT_ID`) or your own OIDC provider (`HERMES_DASHBOARD_OIDC_ISSUER`, `HERMES_DASHBOARD_OIDC_CLIENT_ID`), and share the credentials only with people who administer the agent.
+      de: Die Oberfläche speichert API-Schlüssel und Messenger-Tokens und kann Befehle im Container ausführen. Sie ist durch das Admin-Konto aus der Tabelle geschützt; dieses geteilte Passwort ist laut Hersteller aber nur für vertrauenswürdige Netze oder VPN gedacht, nicht für eine öffentlich erreichbare Domain. Hinterlege für den Dauerbetrieb zusätzlich die Anmeldung über Nous Research (`HERMES_DASHBOARD_OAUTH_CLIENT_ID`) oder einen eigenen OIDC-Anbieter (`HERMES_DASHBOARD_OIDC_ISSUER`, `HERMES_DASHBOARD_OIDC_CLIENT_ID`) und gib die Zugangsdaten nur an Personen weiter, die den Agenten administrieren.
+      en: The interface stores API keys and messenger tokens and can run commands in the container. It is protected by the admin account listed in the table, but the vendor intends this shared password for trusted networks or a VPN only, not for a publicly reachable domain. For permanent operation, additionally configure sign-in via Nous Research (`HERMES_DASHBOARD_OAUTH_CLIENT_ID`) or your own OIDC provider (`HERMES_DASHBOARD_OIDC_ISSUER`, `HERMES_DASHBOARD_OIDC_CLIENT_ID`), and share the credentials only with people who administer the agent.
   - status: info
     heading:
       de: Mit Hermes Desktop verbinden
       en: Connect with Hermes Desktop
     content:
-      de: "Die Desktop-App kann diesen Container als entfernten Rechner nutzen. Lege dazu unter **Settings → Machines** eine Verbindung vom Typ **Remote machine** an, trage die oben angezeigte Domain als Adresse ein und melde dich mit dem oben angezeigten Konto an."
-      en: "The desktop app can use this container as a remote machine. Add a connection of type **Remote machine** under **Settings → Machines**, enter the domain shown above as the address and sign in with the account shown above."
+      de: "Die Desktop-App kann diesen Container als entfernten Rechner nutzen. Lege dazu unter **Settings → Machines** eine Verbindung vom Typ **Remote machine** an, trage die Domain aus der Tabelle als Adresse ein und melde dich mit dem Admin-Konto an."
+      en: "The desktop app can use this container as a remote machine. Add a connection of type **Remote machine** under **Settings → Machines**, enter the domain from the table as the address and sign in with the admin account."
   - status: info
     heading:
       de: Abbruch bei Werkzeugschleifen aktivieren
