@@ -16,7 +16,7 @@ description:
     - Dauerhaftes Gedächtnis über Sitzungen hinweg, statt Kontext nur je Unterhaltung
     - Mehrstufiges Arbeiten mit Werkzeugaufrufen und selbst angelegten Fähigkeiten
     - Ein Gateway für Telegram, Discord, Slack, WhatsApp, Signal und die Kommandozeile
-    - Web-Oberfläche mit Sitzungen, Protokollen, Kosten- und Token-Auswertung
+    - Web-Oberfläche im Browser, auch aus der Desktop-App Hermes Desktop erreichbar
     - Freie Wahl des Sprachmodells über verschiedene Anbieter
 
     Für **Agenturen** eignet sich Hermes Agent als dauerhaft laufender Assistent, der in den Kanälen erreichbar ist, in denen das Team ohnehin arbeitet. Wiederkehrende Aufgaben wie Recherche, Statusabfragen oder Auswertungen laufen über denselben Agenten, der den Projektkontext behält, statt ihn bei jeder Anfrage neu zu erhalten.
@@ -30,7 +30,7 @@ description:
     - Persistent memory across sessions instead of context per conversation only
     - Multi-step work with tool calls and self-created skills
     - One gateway for Telegram, Discord, Slack, WhatsApp, Signal and the command line
-    - Web interface with sessions, logs and token and cost reporting
+    - Web interface in the browser, also reachable from the Hermes Desktop app
     - Free choice of language model across various providers
 
     For **agencies**, Hermes Agent works as a permanently running assistant reachable in the channels the team already uses. Recurring tasks such as research, status queries or reporting run through the same agent, which keeps the project context instead of being handed it again with every request.
@@ -141,8 +141,15 @@ help:
       de: Zugang für das öffentliche Internet härten
       en: Harden access for the public internet
     content:
-      de: Die Oberfläche speichert API-Schlüssel und Messenger-Tokens und kann Shell-Hooks ausführen. Sie ist durch das oben angezeigte Konto geschützt; dieses geteilte Passwort ist laut Hersteller aber nur für vertrauenswürdige Netze oder VPN gedacht, nicht für eine öffentlich erreichbare Domain. Hinterlege für den Dauerbetrieb zusätzlich einen OAuth- oder OIDC-Anbieter über `HERMES_DASHBOARD_OAUTH_CLIENT_ID` und gib die Zugangsdaten nur an Personen weiter, die den Agenten administrieren.
-      en: The interface stores API keys and messenger tokens and can run shell hooks. It is protected by the account shown above, but the vendor intends this shared password for trusted networks or a VPN only, not for a publicly reachable domain. For permanent operation, additionally configure an OAuth or OIDC provider via `HERMES_DASHBOARD_OAUTH_CLIENT_ID`, and share the credentials only with people who administer the agent.
+      de: Die Oberfläche speichert API-Schlüssel und Messenger-Tokens und kann Befehle im Container ausführen. Sie ist durch das oben angezeigte Konto geschützt; dieses geteilte Passwort ist laut Hersteller aber nur für vertrauenswürdige Netze oder VPN gedacht, nicht für eine öffentlich erreichbare Domain. Hinterlege für den Dauerbetrieb zusätzlich die Anmeldung über Nous Research (`HERMES_DASHBOARD_OAUTH_CLIENT_ID`) oder einen eigenen OIDC-Anbieter (`HERMES_DASHBOARD_OIDC_ISSUER`, `HERMES_DASHBOARD_OIDC_CLIENT_ID`) und gib die Zugangsdaten nur an Personen weiter, die den Agenten administrieren.
+      en: The interface stores API keys and messenger tokens and can run commands in the container. It is protected by the account shown above, but the vendor intends this shared password for trusted networks or a VPN only, not for a publicly reachable domain. For permanent operation, additionally configure sign-in via Nous Research (`HERMES_DASHBOARD_OAUTH_CLIENT_ID`) or your own OIDC provider (`HERMES_DASHBOARD_OIDC_ISSUER`, `HERMES_DASHBOARD_OIDC_CLIENT_ID`), and share the credentials only with people who administer the agent.
+  - status: info
+    heading:
+      de: Mit Hermes Desktop verbinden
+      en: Connect with Hermes Desktop
+    content:
+      de: "Die Desktop-App kann diesen Container als entfernten Rechner nutzen. Lege dazu unter **Settings → Machines** eine Verbindung vom Typ **Remote machine** an, trage die oben angezeigte Domain als Adresse ein und melde dich mit dem oben angezeigten Konto an."
+      en: "The desktop app can use this container as a remote machine. Add a connection of type **Remote machine** under **Settings → Machines**, enter the domain shown above as the address and sign in with the account shown above."
   - status: info
     heading:
       de: Abbruch bei Werkzeugschleifen aktivieren
