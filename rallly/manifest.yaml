@@ -161,8 +161,8 @@ help:
       de: Anmeldung per Einmal-Code
       en: Sign-in with a one-time code
     content:
-      de: Rallly verschickt zum Anmelden einen sechsstelligen Code per E-Mail; ein Passwort lässt sich anschließend optional in den Sicherheitseinstellungen festlegen. Melde dich mit der oben angezeigten Admin-Adresse an und rufe anschließend `/control-panel` auf, um die Administratorrolle zu übernehmen.
-      en: Rallly sends a six-digit sign-in code by email; a password can optionally be set afterwards in the security settings. Sign in with the admin address shown above, then open `/control-panel` to claim the administrator role.
+      de: Rallly verschickt zum Anmelden einen sechsstelligen Code per E-Mail; ein Passwort lässt sich anschließend optional in den Sicherheitseinstellungen festlegen. Melde dich mit der Admin-Adresse aus der Tabelle an und rufe anschließend `/control-panel` auf, um die Administratorrolle zu übernehmen.
+      en: Rallly sends a six-digit sign-in code by email; a password can optionally be set afterwards in the security settings. Sign in with the admin address listed in the table, then open `/control-panel` to claim the administrator role.
   - status: info
     heading:
       de: Lizenz ab mehreren Konten

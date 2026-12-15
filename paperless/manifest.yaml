@@ -159,5 +159,5 @@ help:
       de: Erste Anmeldung
       en: First sign-in
     content:
-      de: Der Admin-Benutzer wird beim ersten Start automatisch mit dem oben konfigurierten Benutzernamen und Passwort angelegt. Melde dich anschließend über die Oberfläche damit an.
-      en: The admin user is created automatically on first start using the username and password configured above. Sign in via the interface with those credentials.
+      de: Der Admin-Benutzer wird beim ersten Start automatisch mit dem Benutzernamen und Passwort aus der Tabelle angelegt. Melde dich anschließend über die Oberfläche damit an.
+      en: The admin user is created automatically on first start using the username and password listed in the table. Sign in via the interface with those credentials.

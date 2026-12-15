@@ -127,8 +127,8 @@ help:
       de: Browser einmalig freigeben
       en: Approve each browser once
     content:
-      de: Öffne die Domain und gib das oben angezeigte Gateway-Token ein. Danach zeigt OpenClaw **Diesen Browser genehmigen** mit einem Befehl wie `openclaw devices approve <id>`. Führe ihn per SSH im Container `openclaw` aus (z. B. `mw container ssh`); die Seite verbindet sich anschließend von selbst. Jeder neue Browser bzw. jedes neue Browserprofil braucht diese Freigabe einmal, das Token allein genügt nicht. Unter **Einstellungen → Geräte** lassen sich freigegebene Browser wieder entfernen.
-      en: Open the domain and enter the gateway token shown above. OpenClaw then shows **Approve this browser** with a command such as `openclaw devices approve <id>`. Run it via SSH in the `openclaw` container (for example `mw container ssh`); the page then connects on its own. Every new browser or browser profile needs this approval once; the token alone is not enough. Approved browsers can be removed under **Settings → Devices**.
+      de: Öffne die Domain und gib das Gateway-Token aus der Tabelle ein. Danach zeigt OpenClaw **Diesen Browser genehmigen** mit einem Befehl wie `openclaw devices approve <id>`. Führe ihn per SSH im Container `openclaw` aus (z. B. `mw container ssh`); die Seite verbindet sich anschließend von selbst. Jeder neue Browser bzw. jedes neue Browserprofil braucht diese Freigabe einmal, das Token allein genügt nicht. Unter **Einstellungen → Geräte** lassen sich freigegebene Browser wieder entfernen.
+      en: Open the domain and enter the gateway token listed in the table. OpenClaw then shows **Approve this browser** with a command such as `openclaw devices approve <id>`. Run it via SSH in the `openclaw` container (for example `mw container ssh`); the page then connects on its own. Every new browser or browser profile needs this approval once; the token alone is not enough. Approved browsers can be removed under **Settings → Devices**.
   - status: info
     heading:
       de: Sprachmodell

@@ -144,8 +144,8 @@ help:
       de: Admin-Konto registrieren und bestätigen
       en: Register and confirm the admin account
     content:
-      de: Registriere dich nach der Installation über **Register** mit der oben angegebenen Admin-E-Mail-Adresse – dieses Konto erhält Super-Admin-Rechte. solidtime schickt anschließend einen Bestätigungslink an die Adresse; erst danach ist das Konto nutzbar.
-      en: After installation, sign up via **Register** using the admin email address shown above – this account receives super admin rights. solidtime then sends a confirmation link to that address; the account can only be used afterwards.
+      de: Registriere dich nach der Installation über **Register** mit der Admin-E-Mail-Adresse aus der Tabelle – dieses Konto erhält Super-Admin-Rechte. solidtime schickt anschließend einen Bestätigungslink an die Adresse; erst danach ist das Konto nutzbar.
+      en: After installation, sign up via **Register** using the admin email address listed in the table – this account receives super admin rights. solidtime then sends a confirmation link to that address; the account can only be used afterwards.
   - status: info
     heading:
       de: Öffentliche Registrierung

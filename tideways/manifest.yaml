@@ -84,8 +84,8 @@ help:
         de: API-Key gehört in die PHP-Anwendung
         en: The API key belongs in the PHP application
       content:
-        de: Der Daemon selbst benötigt keinen API-Key. Setze in jeder PHP-App die ini-Einstellung `tideways.api_key` auf den Key aus deinem Tideways-Konto und `tideways.connection` auf die oben genannte Adresse. Ohne beide Werte werden keine Daten erfasst.
-        en: The daemon itself does not need an API key. In every PHP application running the Tideways extension, set `tideways.api_key` to the key from your Tideways account and `tideways.connection` to the address listed above. Without both values, no data is collected.
+        de: Der Daemon selbst benötigt keinen API-Key. Setze in jeder PHP-App die ini-Einstellung `tideways.api_key` auf den Key aus deinem Tideways-Konto und `tideways.connection` auf die Adresse aus der Tabelle. Ohne beide Werte werden keine Daten erfasst.
+        en: The daemon itself does not need an API key. In every PHP application running the Tideways extension, set `tideways.api_key` to the key from your Tideways account and `tideways.connection` to the address listed in the table. Without both values, no data is collected.
       linkText:
         de: Anleitung zur Einrichtung
         en: Setup guide

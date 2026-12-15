@@ -151,5 +151,5 @@ help:
       de: Registrierung ist geschlossen
       en: Registration is closed
     content:
-      de: Das Administratorkonto wird beim ersten Start mit den oben angezeigten Zugangsdaten angelegt. Weitere Konten entstehen nicht durch Selbstregistrierung, sondern über Team-Einladungen in den Projekteinstellungen oder über die Django-Verwaltung unter `/admin/`. Öffnen lässt sich die Registrierung über die Umgebungsvariable `REGISTRATION_OPEN`.
-      en: The administrator account is created on first start using the credentials shown above. Further accounts are not created by self-registration but through team invitations in the project settings or via the Django administration at `/admin/`. Registration can be opened up through the `REGISTRATION_OPEN` environment variable.
+      de: Das Administratorkonto wird beim ersten Start mit den Zugangsdaten aus der Tabelle angelegt. Weitere Konten entstehen nicht durch Selbstregistrierung, sondern über Team-Einladungen in den Projekteinstellungen oder über die Django-Verwaltung unter `/admin/`. Öffnen lässt sich die Registrierung über die Umgebungsvariable `REGISTRATION_OPEN`.
+      en: The administrator account is created on first start using the credentials listed in the table. Further accounts are not created by self-registration but through team invitations in the project settings or via the Django administration at `/admin/`. Registration can be opened up through the `REGISTRATION_OPEN` environment variable.
