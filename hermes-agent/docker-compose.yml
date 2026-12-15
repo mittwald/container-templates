@@ -1,16 +1,21 @@
 services:
   hermes-agent:
     image: nousresearch/hermes-agent:latest
-    command: ["gateway", "run"]
+    # The gateway serves the Webapp (successor of the deprecated dashboard) only when
+    # config.yaml enables it; there are no env vars for these keys. The ingress connects
+    # from 100.64.0.0/10, trusting it makes X-Forwarded-Proto set Secure cookies.
+    # Once the gateway has run, s6 starts it at boot in parallel with this command, so it
+    # is restarted after writing the config to pick up changed values.
+    command:
+      - sh
+      - -c
+      - hermes config set webapp.enabled true; hermes config set webapp.host 0.0.0.0; hermes config set webapp.port 9120; hermes config set webapp.public_url "https://${HOST}"; hermes config set dashboard.trusted_proxies '["100.64.0.0/10"]'; hermes gateway restart -y; exec hermes gateway run
     ports:
-      - "9119:9119"
+      - "9120:9120"
     environment:
       - TZ=Europe/Berlin
       - HERMES_UID=10000
       - HERMES_GID=10000
-      - HERMES_DASHBOARD=1
-      - HERMES_DASHBOARD_HOST=0.0.0.0
-      - HERMES_DASHBOARD_PORT=9119
       - HERMES_DASHBOARD_BASIC_AUTH_USERNAME=${ADMIN_USER}
       - HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=${ADMIN_PASSWORD}
       - HERMES_DASHBOARD_BASIC_AUTH_SECRET=${DASHBOARD_AUTH_SECRET}
