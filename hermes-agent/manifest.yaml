@@ -64,7 +64,7 @@ domains:
   main:
     userInput: HOST
     service: hermes-agent
-    port: 9119
+    port: 9120
 userInputs:
   - name: "HOST"
     label:
