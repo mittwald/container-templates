@@ -145,3 +145,10 @@ help:
     content:
       de: Die Zugangsdaten werden für jede Installation standardmäßig gesetzt. Beim ersten Login verlangt Umami ein neues Passwort, bevor du fortfahren kannst.
       en: The login credentials are set by default for each installation. On first login, Umami requires a new password before you can continue.
+  - status: info
+    heading:
+      de: Zwei-Faktor-Anmeldung
+      en: Two-factor sign-in
+    content:
+      de: Die Zwei-Faktor-Anmeldung per Authenticator-App ist eingerichtet. Jeder Benutzer aktiviert sie unter **Einstellungen → Sicherheit**; Administratoren können sie für einzelne Benutzer oder ganze Teams verpflichtend machen. Die TOTP-Geheimnisse sind mit dem bei der Installation erzeugten `TWO_FACTOR_ENCRYPTION_KEY` verschlüsselt. Ändert sich dieser Schlüssel, können sich Benutzer mit aktiver Zwei-Faktor-Anmeldung nicht mehr anmelden.
+      en: Two-factor sign-in with an authenticator app is set up. Each user enables it under **Settings → Security**; administrators can make it mandatory for individual users or whole teams. The TOTP secrets are encrypted with the `TWO_FACTOR_ENCRYPTION_KEY` generated during installation. If this key changes, users with two-factor sign-in enabled can no longer sign in.
