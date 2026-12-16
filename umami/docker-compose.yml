@@ -7,6 +7,7 @@ services:
       - TZ=Europe/Berlin
       - DATABASE_URL=postgresql://umami:${POSTGRES_PASSWORD}@postgres:5432/umami
       - APP_SECRET=${APP_SECRET}
+      - TWO_FACTOR_ENCRYPTION_KEY=${TWO_FACTOR_ENCRYPTION_KEY}
       - DISABLE_TELEMETRY=1
       - HOSTNAME=0.0.0.0
     depends_on:

@@ -81,6 +81,24 @@ systemInputs:
       schema:
         - ruleType: length
           min: 32
+  - name: "TWO_FACTOR_ENCRYPTION_KEY" # openssl rand -hex 32
+    schema:
+      kind: 1
+      schema:
+        - ruleType: length
+          min: 64
+          max: 64
+        - identifier: hexOnly
+          ruleType: charPool
+          charPools:
+            - uppercase
+            - special
+            - nonAscii
+          max: 0
+        - identifier: hexOnlyLetters
+          ruleType: char
+          chars: "ghijklmnopqrstuvwxyz"
+          max: 0
   - name: "POSTGRES_PASSWORD"
     schema:
       kind: 1
