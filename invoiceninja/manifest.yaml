@@ -185,8 +185,8 @@ help:
       de: Erster Start dauert einige Minuten
       en: First start takes a few minutes
     content:
-      de: Beim ersten Start legt Invoice Ninja das Datenbankschema an, befüllt Stammdaten und erstellt das Administratorkonto mit den oben angezeigten Zugangsdaten. Bis die Oberfläche antwortet, vergehen einige Minuten. Worker und Scheduler starten erst, wenn die Anwendung bereit ist.
-      en: On first start Invoice Ninja creates the database schema, seeds reference data and creates the administrator account with the credentials shown above. It takes a few minutes until the interface responds. Worker and scheduler only start once the application is ready.
+      de: Beim ersten Start legt Invoice Ninja das Datenbankschema an, befüllt Stammdaten und erstellt das Administratorkonto mit den oben angezeigten Zugangsdaten. Bis die Oberfläche antwortet, vergehen einige Minuten. Worker und Scheduler können bis dahin neu starten.
+      en: On first start Invoice Ninja creates the database schema, seeds reference data and creates the administrator account with the credentials shown above. It takes a few minutes until the interface responds. Worker and scheduler may restart until then.
   - status: warning
     heading:
       de: Anmeldedaten nach dem ersten Login ändern
