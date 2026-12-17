@@ -1,0 +1,43 @@
+services:
+  mongonaut:
+    image: ghcr.io/withzu/mongonaut:1
+    ports:
+      - "8081:8081"
+    environment:
+      - TZ=Europe/Berlin
+      # The root password is alphanumeric, so it is safe inside the URI.
+      - MONGO_CONNECTION_URL=mongodb://root:${MONGO_PASSWORD}@mongodb:27017/?authSource=admin
+      - MONGONAUT_EXTERNAL_URL=https://${HOST}
+      - MONGONAUT_AUTH_MODE=${MONGONAUT_AUTH_MODE}
+      - MONGONAUT_AUTH_SECRET=${MONGONAUT_AUTH_SECRET}
+      # Only used in STATIC_PASSWORD mode, ignored with ACCOUNT.
+      - MONGONAUT_AUTH_PASSWORD=${MONGONAUT_AUTH_PASSWORD}
+      - MONGONAUT_READONLY=${MONGONAUT_READONLY}
+      # Same proxy chain as n8n (N8N_PROXY_HOPS=2), needed for per client login limits.
+      - MONGONAUT_TRUSTED_PROXY_HOPS=2
+    depends_on:
+      mongodb:
+        condition: service_healthy
+  mongodb:
+    image: mongo:8
+    environment:
+      - TZ=Europe/Berlin
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval \"db.adminCommand('ping').ok\" | grep -q 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    labels:
+      backup.command: >-
+        sh -lc 'set -e; d=/data/db/backups; mkdir -p "$$d";
+        f=$$d/backup_$$(date +%F_%H%M%S).archive;
+        { mongodump --username "$$MONGO_INITDB_ROOT_USERNAME" --password "$$MONGO_INITDB_ROOT_PASSWORD"
+        --authenticationDatabase admin --archive="$$f"; } || { rm -f "$$f"; exit 1; };
+        gzip "$$f";
+        find "$$d" -name "backup_*.archive.gz" -type f -mtime +7 -delete'
+volumes:
+  mongo_data:

@@ -1,0 +1,190 @@
+manifestVersion: 1.0
+name:
+  de: Mongonaut
+  en: Mongonaut
+version: "1.x.x"
+type: component
+tagline:
+  de: Weboberfläche für eine bestehende MongoDB
+  en: Web interface for an existing MongoDB
+description:
+  de: |
+    **Mongonaut** ist eine Weboberfläche zur Verwaltung von MongoDB, die als eigener Dienst neben der Datenbank läuft. Sie ist eine selbst betriebene Alternative zum Data Explorer von MongoDB Atlas und zu Desktop-Clients wie MongoDB Compass oder Studio 3T, ohne lokale Installation und ohne Datenbankport im Internet.
+
+    Zentrale Funktionen:
+
+    - Datenbanken und Collections durchsuchen, Dokumente filtern, sortieren und seitenweise anzeigen
+    - Dokumente als MongoDB Extended JSON bearbeiten, ohne BSON-Typen zu verlieren
+    - Aggregation Pipelines ausführen sowie Indizes anlegen und entfernen
+    - Import und Export von Dokumenten als JSON
+    - Eigene Konten mit Rechten je Datenbank und Collection oder ein gemeinsames Passwort
+    - Lesemodus und Audit-Log aller Änderungen im Container-Log
+
+    Für **Agenturen** dient Mongonaut als Baustein neben der MongoDB einer Kundenanwendung: Entwicklung und Support prüfen Daten direkt im Browser, beheben fehlerhafte Datensätze und geben Kundinnen und Kunden bei Bedarf einen reinen Lesezugriff, ohne Zugangsdaten zur Datenbank weiterzugeben.
+
+    Bei mittwald läuft **Mongonaut** als Container in deutschen Rechenzentren im selben Projekt wie die Datenbank; die Daten verlassen das Projekt nicht, was die Einhaltung der DSGVO vereinfacht. Dieses Template ergänzt einen bestehenden Stack um Mongonaut und verbindet es über einen Connection-String mit der vorhandenen MongoDB. Mongonaut steht unter MIT-Lizenz und verursacht keine Lizenzkosten.
+  en: |
+    **Mongonaut** is a web interface for managing MongoDB that runs as a separate service next to the database. It is a self-hosted alternative to the MongoDB Atlas Data Explorer and to desktop clients such as MongoDB Compass or Studio 3T, with no local installation and no database port exposed to the internet.
+
+    Key features:
+
+    - Browse databases and collections, filter, sort and paginate documents
+    - Edit documents as MongoDB Extended JSON without losing BSON types
+    - Run aggregation pipelines and create or drop indexes
+    - Import and export documents as JSON
+    - Built in accounts with permissions per database and collection, or a shared password
+    - Read only mode and an audit log of every change in the container log
+
+    For **agencies**, Mongonaut serves as a building block next to the MongoDB of a client application: developers and support staff inspect data directly in the browser, fix broken records and, where needed, give clients read only access without handing out database credentials.
+
+    At mittwald, **Mongonaut** runs as a container in German data centres within the same project as the database; the data never leaves the project, which simplifies GDPR compliance. This template adds Mongonaut to an existing stack and connects it to the existing MongoDB through a connection string. Mongonaut is MIT licensed and has no licence costs.
+developer: The Zu Company
+website: https://mongonaut.org
+repository: https://github.com/withzu/mongonaut
+support: https://github.com/withzu/mongonaut/issues
+license:
+  name: MIT
+  link: https://spdx.org/licenses/MIT.html
+categories:
+  - development
+  - database
+screenshots:
+  - bg: background.jpg
+    screenshot: screenshot-documents.png
+    text:
+      de: Dokumente einer Collection filtern und direkt bearbeiten
+      en: Filtering the documents of a collection and editing them in place
+domains:
+  main:
+    userInput: HOST
+    service: mongonaut
+    port: 8081
+userInputs:
+  - name: "HOST"
+    label:
+      de: Domain
+      en: Domain
+    positionMeta: { step: "domain", index: 1 }
+    required: true
+    dataSource: "ingress.paths"
+    validationSchema: '{ "type": "string", "minLength": 1 }'
+  - name: "MONGO_CONNECTION_URL"
+    label:
+      de: MongoDB Connection-String
+      en: MongoDB connection string
+    description:
+      de: "Zum Beispiel mongodb://benutzer:passwort@mongodb:27017/?authSource=admin. Der Hostname ist der Name des MongoDB-Containers im Projekt."
+      en: "For example mongodb://user:password@mongodb:27017/?authSource=admin. The hostname is the name of the MongoDB container in the project."
+    positionMeta: { step: "common", index: 1 }
+    required: true
+    errorMessage: { de: "Erwartet wird ein Connection-String, der mit mongodb:// oder mongodb+srv:// beginnt", en: "Expected a connection string starting with mongodb:// or mongodb+srv://" }
+    validationSchema: '{ "type": "string", "pattern": "^mongodb(\\+srv)?://\\S+$" }'
+  - name: "MONGONAUT_AUTH_MODE"
+    label:
+      de: Anmeldung
+      en: Sign in
+    description:
+      de: Bei eigenen Konten wird beim ersten Aufruf ein Administrator angelegt. Das gemeinsame Passwort wird automatisch erzeugt und nach der Installation angezeigt.
+      en: With built in accounts, an administrator is created on first access. The shared password is generated automatically and shown after installation.
+    positionMeta: { step: "common", index: 2 }
+    required: true
+    defaultValue: "ACCOUNT"
+    dataType: select
+    options:
+      - { value: "ACCOUNT", label: { de: "Eigene Konten", en: "Built in accounts" } }
+      - { value: "STATIC_PASSWORD", label: { de: "Gemeinsames Passwort", en: "Shared password" } }
+    validationSchema: '{ "type": "string", "enum": ["ACCOUNT", "STATIC_PASSWORD"] }'
+  - name: "MONGONAUT_READONLY"
+    label:
+      de: Nur lesender Zugriff
+      en: Read only access
+    description:
+      de: Sperrt alle Änderungen an Daten über Mongonaut.
+      en: Blocks all data changes through Mongonaut.
+    positionMeta: { step: "common", index: 3 }
+    required: true
+    defaultValue: "false"
+    dataType: boolean
+    validationSchema: '{ "type": "string", "enum": ["true", "false"] }'
+systemInputs:
+  - name: "MONGONAUT_AUTH_SECRET" # openssl rand -hex 32
+    schema:
+      kind: 1
+      schema:
+        - ruleType: length
+          min: 64
+          max: 64
+        - identifier: hexOnly
+          ruleType: charPool
+          charPools:
+            - uppercase
+            - special
+            - nonAscii
+          max: 0
+        - identifier: hexOnlyLetters
+          ruleType: char
+          chars: "ghijklmnopqrstuvwxyz"
+          max: 0
+  - name: "MONGONAUT_AUTH_PASSWORD"
+    schema:
+      kind: 1
+      schema:
+        - ruleType: length
+          min: 24
+        - identifier: numbers
+          ruleType: charPool
+          charPools:
+            - numbers
+          min: 1
+        - ruleType: regex
+          pattern: "[A-Z]"
+          min: 1
+        - ruleType: regex
+          pattern: "[a-z]"
+          min: 1
+        - identifier: noSpecial
+          ruleType: charPool
+          charPools:
+            - special
+            - nonAscii
+          max: 0
+
+help:
+  technicalDetails:
+  - key:
+      de: Domain
+      en: Domain
+    value: https://${domain.main}
+  - key:
+      de: Anmeldung
+      en: Sign in
+    value: ${mongonaut.env.MONGONAUT_AUTH_MODE}
+  - key:
+      de: Gemeinsames Passwort (nur bei STATIC_PASSWORD)
+      en: Shared password (STATIC_PASSWORD only)
+    value: ${mongonaut.env.MONGONAUT_AUTH_PASSWORD}
+  - key:
+      de: Nur lesender Zugriff
+      en: Read only access
+    value: ${mongonaut.env.MONGONAUT_READONLY}
+  alerts:
+  - status: info
+    heading:
+      de: Administrator beim ersten Aufruf anlegen
+      en: Create the administrator on first access
+    content:
+      de: 'Mit eigenen Konten legst du beim ersten Aufruf das Administratorkonto an. Die Konten speichert Mongonaut in der Datenbank `__mongonaut`, der MongoDB-Benutzer im Connection-String braucht dort Schreibrechte. Ein vergessenes Passwort lässt sich im Container mit `node scripts/recovery.mjs <E-Mail-Adresse>` durch ein temporäres Passwort ersetzen.'
+      en: 'With built in accounts, you create the administrator account on first access. Mongonaut stores the accounts in the `__mongonaut` database, so the MongoDB user in the connection string needs write access to it. A forgotten password can be replaced with a temporary one by running `node scripts/recovery.mjs <email address>` inside the container.'
+  - status: warning
+    heading:
+      de: Rechte des MongoDB-Benutzers begrenzen
+      en: Limit the MongoDB user's permissions
+    content:
+      de: Mongonaut kann alles lesen und ändern, was der Benutzer im Connection-String darf. Verwende einen eigenen MongoDB-Benutzer mit den nötigen Rechten oder aktiviere den nur lesenden Zugriff.
+      en: Mongonaut can read and change everything the user in the connection string is allowed to. Use a dedicated MongoDB user with only the required permissions or enable read only access.
+    linkText:
+      de: Dokumentation
+      en: Documentation
+    link:
+      de: https://mongonaut.org
+      en: https://mongonaut.org
