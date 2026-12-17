@@ -17,9 +17,31 @@ services:
       - SMTP_SECURE=false
       - SMTP_USER=${MW_DELIVERYBOX_MAIN_USERNAME}
       - SMTP_PWD=${MW_DELIVERYBOX_MAIN_PASSWORD}
+      - CRON_SECRET=${CRON_SECRET}
     depends_on:
       postgres:
         condition: service_healthy
+  cron:
+    image: alpine:3
+    # The self-hosted image only drains the email queue on its own; the other
+    # house-keeping jobs expect an external cron calling /api/house-keeping.
+    # delete-inactive-polls is left out: it deletes polls after 30 idle days,
+    # which is the hosted free tier's retention policy. \044 is printf's octal
+    # for the dollar sign, which Compose and the platform would interpolate.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        printf '#!/bin/sh\nwget -qO- --header "Authorization: Bearer ${CRON_SECRET}" "http://rallly:3000/api/house-keeping/\0441" >/proc/1/fd/1 2>&1\necho >/proc/1/fd/1\n' > /usr/local/bin/hk
+        chmod 700 /usr/local/bin/hk
+        printf '%s\n' '* * * * * hk deliver-webhooks' '15 * * * * hk auto-close-polls' '45 * * * * hk delete-orphaned-anonymous-users' '30 6 * * * hk remove-deleted-polls' '0 7 * * * hk remove-deleted-users' > /etc/crontabs/root
+        exec crond -f -l 8
+    environment:
+      - TZ=Europe/Berlin
+    depends_on:
+      rallly:
+        condition: service_started
   postgres:
     image: pgautoupgrade/pgautoupgrade:18-alpine
     environment:
