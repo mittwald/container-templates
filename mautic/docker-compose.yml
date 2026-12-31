@@ -152,7 +152,7 @@ services:
       retries: 5
     labels:
       backup.command: >-
-        sh -lc 'set -e; d=/var/lib/mysql/backups; mkdir -p "$$d";
+        sh -lc 'set -e; d=/var/lib/mysql/backups; mkdir -p "$$d"; chmod 755 "$$d";
         f=$$d/backup_$$(date +%F_%H%M%S).sql;
         { MYSQL_PWD="$$BACKUP_PASSWORD" mariadb-dump -u root --all-databases --routines --events --single-transaction --result-file="$$f"; } || { rm -f "$$f"; exit 1; };
         gzip "$$f";
