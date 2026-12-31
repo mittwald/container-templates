@@ -20,6 +20,26 @@ ergänzt um Screenshots:
 
 Standard Docker Compose Datei mit den Services, Volumes und Netzwerken des Templates. Umgebungsvariablen werden über `${VARIABLE}` referenziert und durch die im Manifest definierten User- und System-Inputs befüllt.
 
+#### Geplante Aufgaben (`x-cronjobs`)
+
+Ein Service kann Cronjobs mitbringen. Sie laufen in seinem Container und erscheinen nach der Installation als normale Cronjobs im mStudio:
+
+```yaml
+services:
+  app:
+    x-cronjobs:
+      - description: Background jobs
+        schedule: "*/5 * * * *"
+        command: php -f /var/www/html/cron.php
+```
+
+- Alle drei Felder sind Pflicht. `description` ist der Name im mStudio und darf höchstens 80 Zeichen lang sein.
+- `schedule` hat fünf Cron-Felder und gilt in der Zeitzone `Europe/Berlin`. Kürzel wie `@hourly` und `7` für Sonntag sind nicht erlaubt.
+- `command` läuft nicht in einer Shell. Befehle mit `;`, `&`, `|`, `<` oder `>` gehören in `sh -c '…'`, sonst fällt der Rest ab diesem Zeichen weg.
+- Cronjobs entstehen nur bei der Installation. Bestehende Stacks bekommen sie nicht nachträglich.
+
+`validate.mjs` prüft diese Regeln, weil die Plattform einen ungültigen Eintrag erst bei der Installation ablehnt.
+
 ### manifest.yaml
 
 Beschreibt das Template mit folgenden Feldern. Die maschinenlesbare, per CI validierte Definition (Typen, Pflichtfelder, erlaubte Werte) steht in [`manifest.schema.json`](manifest.schema.json).

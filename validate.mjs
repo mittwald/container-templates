@@ -212,6 +212,92 @@ function validateInputSchemas(errors, manifestPath, manifest) {
   }
 }
 
+// The container service only checks x-cronjobs during the installation, so these
+// checks mirror its rules.
+const MAX_CRONJOB_DESCRIPTION_LENGTH = 80;
+const CRONJOB_FIELDS = ["description", "schedule", "command"];
+const CRON_FIELDS = [
+  { min: 0, max: 59 },
+  { min: 0, max: 23 },
+  { min: 1, max: 31 },
+  { min: 1, max: 12, names: ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] },
+  { min: 0, max: 6, names: ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] },
+];
+
+function isCronRange(expression, { min, max, names = [] }) {
+  const match = /^(?:[*?]|(\w+)(?:-(\w+))?)(?:\/(\d+))?$/.exec(expression);
+  if (!match) {
+    return false;
+  }
+
+  const [, start, end = start, step] = match;
+  if (step !== undefined && Number(step) === 0) {
+    return false;
+  }
+  if (start === undefined) {
+    return true;
+  }
+
+  const [from, to] = [start, end].map((value) => {
+    const nameIndex = names.indexOf(value.toLowerCase());
+    return nameIndex === -1 ? Number(value) : nameIndex + min;
+  });
+  return from >= min && to <= max && from <= to;
+}
+
+function isCronSchedule(schedule) {
+  const fields = schedule.trim().split(/\s+/);
+  return (
+    fields.length === CRON_FIELDS.length &&
+    fields.every((field, index) => field.split(",").every((range) => isCronRange(range, CRON_FIELDS[index])))
+  );
+}
+
+function validateCronjobs(errors, composePath, compose) {
+  for (const [serviceName, service] of Object.entries(compose?.services ?? {})) {
+    const cronjobs = service?.["x-cronjobs"];
+    if (cronjobs === undefined) {
+      continue;
+    }
+
+    const serviceLocation = `${displayPath(composePath)}: services -> ${serviceName}: x-cronjobs`;
+    if (!Array.isArray(cronjobs)) {
+      errors.push(`${serviceLocation} must be a list`);
+      continue;
+    }
+
+    for (const [index, cronjob] of cronjobs.entries()) {
+      const location = `${serviceLocation}[${index}]`;
+
+      for (const field of Object.keys(cronjob ?? {}).filter((key) => !CRONJOB_FIELDS.includes(key))) {
+        errors.push(`${location} has unknown field "${field}"`);
+      }
+
+      const invalidFields = CRONJOB_FIELDS.filter(
+        (field) => typeof cronjob?.[field] !== "string" || cronjob[field].trim() === "",
+      );
+      if (invalidFields.length > 0) {
+        errors.push(`${location} needs a non-empty string for ${invalidFields.join(", ")}`);
+        continue;
+      }
+
+      if ([...cronjob.description.trim()].length > MAX_CRONJOB_DESCRIPTION_LENGTH) {
+        errors.push(`${location}: description is longer than ${MAX_CRONJOB_DESCRIPTION_LENGTH} characters`);
+      }
+      if (!isCronSchedule(cronjob.schedule)) {
+        errors.push(`${location}: schedule "${cronjob.schedule}" is not a valid cron expression`);
+      }
+
+      const unquoted = cronjob.command.replace(/\\.|"(?:\\.|[^"\\])*"|'[^']*'/gs, "");
+      if (/["']/.test(unquoted)) {
+        errors.push(`${location}: command has an unterminated quote`);
+      } else if (/[;&|<>]/.test(unquoted)) {
+        errors.push(`${location}: command is not run in a shell, wrap it in sh -c '…' to use ; & | < >`);
+      }
+    }
+  }
+}
+
 async function validateScreenshot(errors, manifestPath, location, field, filename) {
   const imagePath = join(dirname(manifestPath), filename);
   let metadata;
@@ -259,6 +345,15 @@ const errors = [];
 const manifestPaths = await findTemplateManifestPaths(errors);
 
 for (const manifestPath of manifestPaths) {
+  const composePath = join(dirname(manifestPath), "docker-compose.yml");
+  if (await isFile(composePath)) {
+    try {
+      validateCronjobs(errors, composePath, YAML.parse(await readFile(composePath, "utf8")));
+    } catch (error) {
+      errors.push(`${displayPath(composePath)}: ${error.message}`);
+    }
+  }
+
   let manifest;
 
   try {
